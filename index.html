@@ -236,7 +236,40 @@ label {
 </style>
   
 <script src="./countdown.js"></script>
+<style>
+html:not([data-japan-auth="signed-in"])
+.container > :not(#authSection):not(#status):not(#loginBrand) {
+    display: none !important;
+}
 
+html[data-japan-auth="signed-in"] #loginBrand,
+html[data-japan-auth="signed-in"] #authSection {
+    display: none !important;
+}
+
+#loginBrand {
+    text-align: center;
+    padding: 30px 10px 10px;
+}
+
+#loginBrand img {
+    width: 150px;
+    height: 150px;
+    border-radius: 30px;
+}
+
+#loginBrand h1 {
+    color: #ffb7ce;
+    font-size: 30px;
+    letter-spacing: 3px;
+    margin-bottom: 5px;
+}
+
+#loginBrand p {
+    color: #aab8cd;
+    letter-spacing: 3px;
+}
+</style>
 </head>
 
 <body>
@@ -978,6 +1011,70 @@ if ("serviceWorker" in navigator) {
 <script src="./v5.js"></script>
 <script src="./travel-v6.js"></script>
 <script src="./account-v63.js?v=3"></script>
+<script>
+(() => {
+    const container = document.querySelector(".container");
+    const auth = document.getElementById("authSection");
+    const statusBox = document.getElementById("status");
 
+    if (!container || !auth || typeof db === "undefined") {
+        return;
+    }
+
+    const brand = document.createElement("div");
+    brand.id = "loginBrand";
+
+    brand.innerHTML = `
+        <img src="./icon-512.png" alt="Japan 2027">
+        <p>日本旅行 2027</p>
+        <h1>JAPAN 2027</h1>
+        <p>OUR ADVENTURE</p>
+        <small>Prijavi se za dostop do aplikacije.</small>
+    `;
+
+    container.prepend(brand);
+    brand.after(auth);
+
+    let previousState = false;
+
+    db.auth.onAuthStateChange((event, session) => {
+        const signedIn = Boolean(session?.user?.id);
+
+        document.documentElement.dataset.japanAuth =
+            signedIn ? "signed-in" : "signed-out";
+
+        if (signedIn && !previousState) {
+            const homeButton = document.querySelector(
+                ".j6-nav .j6-nav-button"
+            );
+
+            if (
+                homeButton &&
+                homeButton.getAttribute("aria-current") !== "page"
+            ) {
+                homeButton.click();
+            }
+        }
+
+        if (!signedIn && previousState && statusBox) {
+            statusBox.textContent = "";
+        }
+
+        if (signedIn !== previousState) {
+            window.scrollTo(0, 0);
+        }
+
+        previousState = signedIn;
+    });
+
+    const footer = document.querySelector("footer");
+
+    if (footer) {
+        footer.textContent =
+            "🌸 JAPAN COUNTDOWN 2027 · Version 6.4";
+    }
+})();
+</script>
+  
 </body>
 </html>

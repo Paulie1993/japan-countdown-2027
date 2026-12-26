@@ -1,5 +1,5 @@
 /* Add only the PUBLIC key generated on your phone. Never paste secrets here. */
-const JAPAN_VAPID_PUBLIC = 'BDb9zq1rf7bt6rSUeogJQwyzNnocNsru71BEc1 J-7RPAMZ7-Vy6598tbCMtYGuIGljbFEhy- WIXjVQXDEv2opN4';
+const JAPAN_VAPID_PUBLIC = 'BDb9zq1rf7bt6rSUeogJQwyzNnocNsru71BEc1J-7RPAMZ7-Vy6598tbCMtYGuIGljbFEhy-WIXjVQXDEv2opN4';
 (()=>{
   'use strict';
   const get=id=>document.getElementById(id);

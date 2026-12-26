@@ -516,9 +516,13 @@ $("registerBtn").onclick = () => {
 
   action(async () => {
     const { data, error } = await db.auth.signUp({
-      email: $("email").value.trim(),
-      password: $("password").value
-    });
+  email: $("email").value.trim(),
+  password: $("password").value,
+  options: {
+    emailRedirectTo:
+      "https://paulie1993.github.io/japan-countdown-2027/"
+  }
+});
 
     if (error) throw error;
 

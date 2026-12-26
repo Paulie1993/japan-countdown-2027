@@ -23,8 +23,8 @@ security definer
 set search_path = ''
 as $$
 declare
-  allowed_trip constant uuid := 'REPLACE_TRIP_ID'::uuid;
-  expected_hash constant text := 'REPLACE_TOKEN_SHA256';
+  allowed_trip constant uuid := '8318c733-43a5-433d-a158-658669432800'::uuid;
+  expected_hash constant text := '2f55029f33e4c04a53017afe82d2dff80e9f5ac8f37717bf612283b91c3027ed';
 begin
   if p_token is null or p_token !~ '^[0-9a-f]{64}$'
      or expected_hash !~ '^[0-9a-f]{64}$'

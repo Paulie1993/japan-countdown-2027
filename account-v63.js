@@ -108,7 +108,9 @@ async function sendMail(mode){
 }
 forgot.onclick=()=>sendMail('reset');resend.onclick=()=>sendMail('resend');
 async function server(body){
- const {data,error}=await db.functions.invoke('japan-account-v63',{body});
+ const {data,error}=await db.functions.invoke(
+  'bright-task',{body}
+);
  if(error){
    let msg='Strežniška funkcija ni dosegljiva ali zahteva ni uspela.';
    try{const data=await error.context?.json();if(typeof data?.message==='string')msg=data.message}catch{}

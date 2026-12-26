@@ -4,7 +4,7 @@
 const page=document.getElementById('j6-memories');
 if(!page||typeof db==='undefined'||page.dataset.ready)return;
 page.dataset.ready='true';
-const MAX=25000000, PAGE=24, EDGE='japan-memories-v7';
+const MAX=25000000, PAGE=24, EDGE='smart-responder';
 const bucket=()=>db.storage.from('memories');
 const el=(tag,cls,t)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(t!==undefined)n.textContent=t;return n};
 const button=(t,cls,fn)=>{const b=el('button',cls,t);b.type='button';b.onclick=fn;return b};

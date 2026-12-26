@@ -86,3 +86,103 @@ const JAPAN_VAPID_PUBLIC = 'BDb9zq1rf7bt6rSUeogJQwyzNnocNsru71BEc1J-7RPAMZ7-Vy65
     };
   }
 })();
+(() => {
+  const section = document.getElementById("tripSection");
+  if (!section) return;
+
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "secondary";
+  button.textContent = "🔧 Diagnostika obvestil";
+
+  const result = document.createElement("pre");
+  result.style.whiteSpace = "pre-wrap";
+  result.style.fontSize = "13px";
+
+  section.append(button, result);
+
+  button.onclick = async () => {
+    const lines = [];
+    result.textContent = "Preverjam ...";
+
+    try {
+      lines.push(
+        "Dovoljenje: " + Notification.permission
+      );
+
+      const reg =
+        await navigator.serviceWorker.getRegistration();
+
+      lines.push(
+        "Service Worker: " +
+        (reg?.active ? "OK" : "NI AKTIVEN")
+      );
+
+      if (!reg?.active) {
+        result.textContent = lines.join("\n");
+        return;
+      }
+
+      const sub = await reg.pushManager.getSubscription();
+
+      lines.push(
+        "Lokalna naročnina: " +
+        (sub ? "OBSTAJA" : "MANJKA")
+      );
+
+      if (sub) {
+        const key = sub.options.applicationServerKey;
+
+        if (key) {
+          const encoded = btoa(
+            String.fromCharCode(...new Uint8Array(key))
+          ).replace(/\+/g, "-")
+           .replace(/\//g, "_")
+           .replace(/=+$/, "");
+
+          lines.push(
+            "VAPID v brskalniku: " +
+            (encoded === JAPAN_VAPID_PUBLIC
+              ? "SE UJEMA"
+              : "SE NE UJEMA")
+          );
+        }
+
+        if (currentUser) {
+          const { count, error } = await db
+            .from("push_subscriptions")
+            .select("endpoint", {
+              count: "exact",
+              head: true
+            })
+            .eq("endpoint", sub.endpoint)
+            .eq("user_id", currentUser.id);
+
+          lines.push(
+            "Naročnina v bazi: " +
+            (error ? "PREVERJANJE NI USPELO"
+              : count === 1 ? "NAJDENA"
+              : "NI VIDNA")
+          );
+        }
+      }
+
+      if (Notification.permission === "granted") {
+        await reg.showNotification(
+          "🇯🇵 Japan Countdown – TEST",
+          {
+            body: "Lokalno testno obvestilo.",
+            icon: "./icon-192.png"
+          }
+        );
+
+        lines.push("Lokalni test: ZAHTEVA USPEŠNA");
+      }
+
+    } catch (error) {
+      lines.push("Napaka: " + error.name);
+    }
+
+    result.textContent = lines.join("\n");
+  };
+})();

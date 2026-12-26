@@ -1,6 +1,6 @@
-// Japan Countdown 2027 – PWA 3.0
+// Japan Countdown 2027 – PWA 4.0
 const PREFIX = 'japan-countdown-2027-pwa-';
-const CACHE = PREFIX + 'v3.0.0';
+const CACHE = PREFIX + 'v4.0.0';
 const root = new URL(self.registration.scope);
 const local = file => new URL(file, root).href;
 const offline = local('offline.html');
@@ -59,4 +59,27 @@ self.addEventListener('fetch', event => {
       return (await cache.match(request)) || fetch(request);
     })());
   }
+});
+
+self.addEventListener('push', event => {
+  let payload = {};
+  try { payload = event.data ? event.data.json() : {}; } catch {}
+  event.waitUntil(self.registration.showNotification(
+    typeof payload.title === 'string' ? payload.title.slice(0,100) : 'Japan Countdown 2027',
+    {
+      body: typeof payload.body === 'string' ? payload.body.slice(0,800) : 'Odpri aplikacijo za svoj načrt potovanja.',
+      icon: local('icon-192.png'),
+      tag: 'japan-weekly',
+      data: {url: root.href}
+    }
+  ));
+});
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  event.waitUntil((async () => {
+    const all = await self.clients.matchAll({type:'window',includeUncontrolled:true});
+    const client = all.find(c=>c.url.startsWith(root.href));
+    if(client) return client.focus();
+    return self.clients.openWindow(root.href);
+  })());
 });

@@ -7,6 +7,11 @@
 <meta name="theme-color" content="#111d32">
 <title>Japan Countdown 2027</title>
 
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
@@ -945,6 +950,20 @@ db.auth.onAuthStateChange((event, session) => {
     }, 0);
   }
 });
+</script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .then(registration => {
+        console.log("PWA je pripravljena.");
+      })
+      .catch(error => {
+        console.error("PWA napaka:", error);
+      });
+  });
+}
 </script>
 
 </body>

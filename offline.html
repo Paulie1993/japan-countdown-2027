@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111d32">
+<title>Japan Countdown 2027</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#111d32;color:#fff;font:16px system-ui,sans-serif;display:grid;place-items:center;padding:20px}
+main{width:100%;max-width:480px}
+img{display:block;width:96px;height:96px;border-radius:20px;margin:0 auto 18px}
+h1{text-align:center;font-size:26px;margin:0 0 8px}
+p{line-height:1.55;color:#b8c5d8}
+.card{background:#1d2c44;border:1px solid #ffffff15;border-radius:20px;padding:20px;margin:20px 0}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;text-align:center}
+.grid div{background:#111d32;border-radius:12px;padding:12px 3px}
+strong{display:block;font-size:clamp(22px,6.8vw,32px);font-variant-numeric:tabular-nums;color:#ffb7ce}
+small{font-size:11px;color:#b8c5d8}
+button{width:100%;border:0;border-radius:12px;background:#ffb7ce;color:#111d32;padding:14px;font:700 16px system-ui,sans-serif}
+</style>
+</head>
+<body>
+<main>
+<img src="./icon-192.png" alt="">
+<h1>Japan Countdown 2027</h1>
+<p style="text-align:center">Brez internetne povezave</p>
+<section class="card">
+<h2 style="margin-top:0;font-size:18px;color:#ffb7ce">Do odhoda na Japonsko</h2>
+<div class="grid">
+<div><strong id="d">–</strong><small>DNI</small></div>
+<div><strong id="h">–</strong><small>UR</small></div>
+<div><strong id="m">–</strong><small>MIN</small></div>
+<div><strong id="s">–</strong><small>SEK</small></div>
+</div>
+<p style="font-size:13px">22. februar 2027 · 06:35 · Slovenija</p>
+</section>
+<p>Števec deluje tudi brez povezave. Za prijavo, pregled skupnih dogodkov in spremembe se poveži z internetom.</p>
+<button id="retry">Poskusi znova</button>
+</main>
+<script>
+const target = Date.parse('2027-02-22T06:35:00+01:00');
+function tick(){
+ const t = Math.max(0, Math.floor((target-Date.now())/1000));
+ const values = {d:Math.floor(t/86400),h:Math.floor(t/3600)%24,m:Math.floor(t/60)%60,s:t%60};
+ for(const [id,value] of Object.entries(values)){
+   document.getElementById(id).textContent=id==='d'?String(value):String(value).padStart(2,'0');
+ }
+}
+tick();setInterval(tick,1000);
+document.getElementById('retry').onclick=()=>location.href=new URL('./',location.href).href;
+</script>
+</body>
+</html>

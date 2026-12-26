@@ -121,7 +121,10 @@ function render(row,g,trip,uid){
     }).catch(()=>{});
   }
   tile.append(cover,el('h3','',row.title),el('p','muted',[row.city,row.memory_date].filter(Boolean).join(' · ')),el('p','muted',row.author_name));
-  if(row.created_by===uid){
+  if (
+    row.created_by === uid ||
+    currentTrip?.created_by === uid
+) {
     tile.append(button('Izbriši','danger j7-delete',async()=>{
       if(!confirm('Trajno izbrišem ta spomin iz skupnega albuma?'))return;
       try{await invoke({action:'delete',id:row.id});if(scope()===trip)await load(true);say('Spomin je izbrisan.')}

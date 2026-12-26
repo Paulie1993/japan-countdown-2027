@@ -607,7 +607,7 @@ async function handleSession(session) {
 async function loadTrips(preferredId = null) {
   const { data, error } = await db
     .from("trips")
-    .select("id,name,invite_code")
+    .select("id,name,invite_code,created_by")
     .order("created_at");
 
   if (error) throw error;
@@ -1077,7 +1077,7 @@ if ("serviceWorker" in navigator) {
 })();
 </script>
 
-<script src="./memories-v7.js?v=2"></script>
+<script src="./memories-v7.js?v=3"></script>
 
 </body>
 </html>

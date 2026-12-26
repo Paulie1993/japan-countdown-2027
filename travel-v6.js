@@ -1,4 +1,4 @@
-/* Japan Countdown 2027 v6.0. Uses the existing v5 interface and keeps push subscriptions. */
+/* Japan Countdown 2027 v6.1. Uses the existing v5 interface and keeps push subscriptions. */
 (()=>{
 'use strict';
 if(window.JapanTravelV6)return;
@@ -69,6 +69,13 @@ css.textContent=`
   .j6-page p.muted{overflow-wrap:anywhere}
   #status:empty{display:none}
   .j6-page footer{padding-bottom:10px}
+  .j61-next[hidden],.j61-next [hidden]{display:none!important}
+  .j61-next{background:#1d2c44;border:1px solid #ffffff20;border-radius:20px;padding:17px;margin:0 0 16px}
+  .j61-next h2{color:#ffb7ce;font-size:17px;margin:0 0 12px}
+  .j61-next-name{font-size:20px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+  .j61-next-detail,.j61-next-location,.j61-next-note{font-size:13px;color:#b9c9de;line-height:1.45;margin:6px 0;overflow-wrap:anywhere}
+  .j61-next-remaining{font-size:clamp(20px,5.7vw,28px);font-weight:750;color:#ffb7ce;margin:12px 0;font-variant-numeric:tabular-nums}
+  .j61-next .j61-open{margin:12px 0 0}
   @media(min-width:480px){.j6-nav .j6-nav-button{font-size:12px}}
 `;
 document.head.append(css);
@@ -182,8 +189,81 @@ if(offline){
   for(const node of [auth,formSection,eventsSection])observer.observe(node,{attributes:true,attributeFilter:['class']});
   updateAvailability();
 }
+// Next event: use the same time-zone rules as the existing v5 event countdown.
+if(!offline && window.JapanCountdown &&
+    typeof renderEvents==='function' && typeof events!=='undefined'){
+  const api=window.JapanCountdown;
+  const zoneNames={'Europe/Ljubljana':'Slovenija','Europe/Helsinki':'Finska','Asia/Tokyo':'Japonska'};
+  const typeIcons={flight:'✈️',train:'🚄',hotel:'🏨',attraction:'🎢',temple:'⛩️',restaurant:'🍜'};
+  const card=el('section','j61-next');
+  card.id='j61-next-event';card.hidden=true;
+  const heading=el('h2','','Naslednji dogodek');
+  const name=el('div','j61-next-name');
+  const detail=el('p','j61-next-detail');
+  const place=el('p','j61-next-location');
+  const remaining=el('div','j61-next-remaining');
+  const note=el('p','j61-next-note');
+  const open=button('Odpri dogodke','secondary j61-open',()=>navigate('events',true));
+  card.append(heading,name,detail,place,remaining,note,open);
+  clocks.after(card);
+
+  function chooseNext(now){
+    const candidates=[];
+    for(const event of Array.isArray(events)?events:[]){
+      if(!event || (event.trip_id && event.trip_id!==currentTrip.id) || !api.upcoming(event,now))continue;
+      const exact=api.exactTime(event);
+      // A date-only event is possible any time on its date. Order it by the
+      // start of that date and clearly label the uncertain chronological order.
+      const zone=api.ZONES.includes(event.event_timezone)?event.event_timezone:'Europe/Ljubljana';
+      const earliest=exact===null?api.exactTime({...event,event_time:'00:00:00',event_timezone:zone}):exact;
+      if(earliest===null)continue;
+      candidates.push({event,exact,earliest});
+    }
+    candidates.sort((a,b)=>a.earliest-b.earliest ||
+      Number(a.exact===null)-Number(b.exact===null) ||
+      String(a.event.id||'').localeCompare(String(b.event.id||'')));
+    return candidates[0]||null;
+  }
+  const shortDate=new Intl.DateTimeFormat('sl-SI',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+  function updateNext(){
+    const visible=currentTrip?.id &&
+      (typeof currentUser==='undefined'||currentUser?.id) &&
+      !get('eventsSection').classList.contains('hidden') &&
+      get('authSection').classList.contains('hidden');
+    if(!visible){card.hidden=true;name.textContent='';detail.textContent='';place.textContent='';remaining.textContent='';note.textContent='';return}
+    const now=Date.now(),next=chooseNext(now);
+    card.hidden=false;
+    heading.textContent=next?.exact===null?'Naslednji dogodek (okvirno)':'Naslednji dogodek';
+    name.textContent=next?(typeIcons[next.event.event_type]||'📍')+' '+next.event.name:'Ni več prihajajočih dogodkov.';
+    for(const item of [detail,place,remaining,note]){item.hidden=true;item.textContent=''}
+    if(!next)return;
+    const event=next.event;
+    detail.hidden=false;
+    detail.textContent=shortDate.format(new Date(event.event_date+'T12:00:00Z'))+
+      (event.event_time?' · '+event.event_time.slice(0,5):'')+
+      (zoneNames[event.event_timezone]?' · '+zoneNames[event.event_timezone]:'');
+    if(event.location){place.hidden=false;place.textContent='📍 '+event.location}
+    remaining.hidden=false;
+    remaining.textContent=api.remaining(event,now);
+    if(next.exact===null){
+      note.hidden=false;note.textContent='Vrstni red je okviren. Za natančno odštevanje določi uro in časovni pas.';
+    }
+  }
+  const originalRender=renderEvents;
+  renderEvents=function(...args){
+    const result=originalRender.apply(this,args);
+    updateNext();
+    return result;
+  };
+  const nextObserver=new MutationObserver(updateNext);
+  for(const node of [get('eventsSection'),get('authSection'),get('tripSection')])
+    nextObserver.observe(node,{attributes:true,attributeFilter:['class']});
+  updateNext();
+  setInterval(updateNext,10000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateNext()});
+}
 const footer=document.querySelector('.container footer');
-if(footer){footer.textContent='🌸 JAPAN COUNTDOWN 2027 · Version 6.0';pages.get('settings').append(footer)}
+if(footer){footer.textContent='🌸 JAPAN COUNTDOWN 2027 · Version 6.1';pages.get('settings').append(footer)}
 
 const PHRASES=[
  ['Osnove','Dober dan','こんにちは','Konnichiwa'],

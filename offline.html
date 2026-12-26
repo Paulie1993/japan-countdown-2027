@@ -1,54 +1,83 @@
 <!doctype html>
 <html lang="sl">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#111d32">
 <title>Japan Countdown 2027</title>
 <style>
+:root{--navy:#111d32;--card:#1d2c44;--pink:#ffb7ce;--muted:#aab8cd}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:#111d32;color:#fff;font:16px system-ui,sans-serif;display:grid;place-items:center;padding:20px}
-main{width:100%;max-width:480px}
-img{display:block;width:96px;height:96px;border-radius:20px;margin:0 auto 18px}
-h1{text-align:center;font-size:26px;margin:0 0 8px}
-p{line-height:1.55;color:#b8c5d8}
-.card{background:#1d2c44;border:1px solid #ffffff15;border-radius:20px;padding:20px;margin:20px 0}
-.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;text-align:center}
-.grid div{background:#111d32;border-radius:12px;padding:12px 3px}
-strong{display:block;font-size:clamp(22px,6.8vw,32px);font-variant-numeric:tabular-nums;color:#ffb7ce}
-small{font-size:11px;color:#b8c5d8}
-button{width:100%;border:0;border-radius:12px;background:#ffb7ce;color:#111d32;padding:14px;font:700 16px system-ui,sans-serif}
+body{margin:0;background:var(--navy);color:white;min-height:100vh;font:16px system-ui,sans-serif}
+.container{max-width:650px;margin:auto;padding:16px}
+.hero{text-align:center;background:linear-gradient(160deg,#f8c5d5,#839bbd);border-radius:24px;padding:18px 10px 0;color:#111d32;overflow:hidden}
+.hero h1{font-size:27px;margin:6px;letter-spacing:2px}
+.hero p{margin:7px;letter-spacing:3px}
+.hero svg{width:100%;display:block}
+.card{background:var(--card);border:1px solid #ffffff12;border-radius:20px;padding:18px;margin-top:18px}
+h2{font-size:19px;color:var(--pink);margin:0 0 16px}
+h3{margin:0 0 8px}
+.countdown{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.timebox{background:#111d32;padding:13px 3px;border-radius:12px;text-align:center}
+.number{font-size:clamp(23px,6.6vw,35px);font-weight:bold;font-variant-numeric:tabular-nums;color:var(--pink)}
+.unit{font-size:10px;color:var(--muted)}
+.muted{color:var(--muted);font-size:13px;line-height:1.55}
+.center{text-align:center}
+button{width:100%;border:0;border-radius:12px;padding:13px;background:var(--pink);color:var(--navy);margin:5px 0;font:700 15px system-ui;cursor:pointer}
+button:disabled{opacity:.5}
+.secondary{background:#354761;color:white}
+label{display:block;color:var(--muted);font-size:13px;margin-bottom:6px}
+input{width:100%;background:#111d32;color:white;border:1px solid #43516a;padding:13px;border-radius:10px;font-size:16px;margin-bottom:12px}
+.j5-clocks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.j5-clock{background:var(--card);border:1px solid #ffffff15;border-radius:16px;padding:13px 9px;text-align:center;min-width:0}
+.j5-clock-title{font-size:13px;color:#c6d2e3;font-weight:600}
+.j5-clock-value{font-size:clamp(22px,6.6vw,32px);font-weight:750;color:var(--pink);margin:5px 0;font-variant-numeric:tabular-nums;letter-spacing:-.7px}
+.j5-clock-date{font-size:11px;color:var(--muted);line-height:1.35}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:24px}
 </style>
 </head>
-<body>
-<main>
-<img src="./icon-192.png" alt="">
-<h1>Japan Countdown 2027</h1>
-<p style="text-align:center">Brez internetne povezave</p>
+<body data-offline="true">
+<main class="container">
+<header class="hero">
+<p>日本旅行 2027</p><h1>JAPAN 2027</h1><p>OUR ADVENTURE</p>
+<svg viewBox="0 0 360 150" role="img" aria-label="Gora Fuji"><circle cx="180" cy="50" r="37" fill="#dc5267"/><path d="M0 150 L145 22 L175 30 L200 22 L360 150Z" fill="#354761"/><path d="M101 61 L145 22 L175 30 L200 22 L245 65 L207 54 L185 67 L166 48 L146 62 L126 50Z" fill="#fff"/><path d="M0 128 Q90 115 180 135 Q270 110 360 125 L360 150 H0Z" fill="#111d32"/><g fill="#ffb7ce"><circle cx="24" cy="25" r="8"/><circle cx="38" cy="35" r="10"/><circle cx="15" cy="43" r="9"/><circle cx="330" cy="25" r="10"/><circle cx="345" cy="43" r="8"/><circle cx="310" cy="42" r="7"/></g></svg>
+</header>
 <section class="card">
-<h2 style="margin-top:0;font-size:18px;color:#ffb7ce">Do odhoda na Japonsko</h2>
-<div class="grid">
-<div><strong id="d">–</strong><small>DNI</small></div>
-<div><strong id="h">–</strong><small>UR</small></div>
-<div><strong id="m">–</strong><small>MIN</small></div>
-<div><strong id="s">–</strong><small>SEK</small></div>
+<h2 class="center">🇯🇵 Do odhoda na Japonsko</h2>
+<div class="countdown">
+<div class="timebox"><div class="number" id="days">–</div><div class="unit">DNI</div></div>
+<div class="timebox"><div class="number" id="hours">–</div><div class="unit">UR</div></div>
+<div class="timebox"><div class="number" id="minutes">–</div><div class="unit">MINUT</div></div>
+<div class="timebox"><div class="number" id="seconds">–</div><div class="unit">SEKUND</div></div>
 </div>
-<p style="font-size:13px">22. februar 2027 · 06:35 · Slovenija</p>
+<p class="muted center">22. februar 2027 · 06:35 · Slovenija</p>
 </section>
-<p>Števec deluje tudi brez povezave. Za prijavo, pregled skupnih dogodkov in spremembe se poveži z internetom.</p>
-<button id="retry">Poskusi znova</button>
+<div class="j5-clocks">
+<div class="j5-clock"><div class="j5-clock-title">🇸🇮 Slovenija</div><div class="j5-clock-value" id="timeSI">–</div><div class="j5-clock-date" id="dateSI"></div></div>
+<div class="j5-clock"><div class="j5-clock-title">🇯🇵 Japonska</div><div class="j5-clock-value" id="timeJP">–</div><div class="j5-clock-date" id="dateJP"></div></div>
+</div>
+<section class="card" id="offlineNotice">
+<p class="muted">Brez internetne povezave. Odštevanje, fraznik in pretvorba s shranjenim ali ročnim tečajem so na voljo. Skupni dogodki in nastavitve potrebujejo povezavo.</p>
+<button id="retry" class="secondary">Poskusi znova</button>
+</section>
+<footer>🌸 JAPAN COUNTDOWN 2027 · Version 6.0</footer>
 </main>
 <script>
-const target = Date.parse('2027-02-22T06:35:00+01:00');
+const target=Date.parse('2027-02-22T06:35:00+01:00');
+const get=id=>document.getElementById(id);
+const displays=[['timeSI','dateSI','Europe/Ljubljana'],['timeJP','dateJP','Asia/Tokyo']].map(([time,date,timeZone])=>({
+  time:get(time),date:get(date),
+  timeFormat:new Intl.DateTimeFormat('sl-SI',{timeZone,hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}),
+  dateFormat:new Intl.DateTimeFormat('sl-SI',{timeZone,weekday:'short',day:'numeric',month:'short',year:'numeric'})
+}));
 function tick(){
- const t = Math.max(0, Math.floor((target-Date.now())/1000));
- const values = {d:Math.floor(t/86400),h:Math.floor(t/3600)%24,m:Math.floor(t/60)%60,s:t%60};
- for(const [id,value] of Object.entries(values)){
-   document.getElementById(id).textContent=id==='d'?String(value):String(value).padStart(2,'0');
- }
+ const now=Date.now(),t=Math.max(0,Math.floor((target-now)/1000));
+ const values={days:Math.floor(t/86400),hours:Math.floor(t/3600)%24,minutes:Math.floor(t/60)%60,seconds:t%60};
+ for(const [id,value] of Object.entries(values))get(id).textContent=id==='days'?String(value):String(value).padStart(2,'0');
+ for(const d of displays){d.time.textContent=d.timeFormat.format(new Date(now));d.date.textContent=d.dateFormat.format(new Date(now))}
 }
 tick();setInterval(tick,1000);
-document.getElementById('retry').onclick=()=>location.href=new URL('./',location.href).href;
+get('retry').onclick=()=>location.href=new URL('./',location.href).href;
 </script>
-</body>
-</html>
+<script src="./travel-v6.js"></script>
+</body></html>

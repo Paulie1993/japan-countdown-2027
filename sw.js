@@ -1,6 +1,6 @@
-// Japan Countdown 2027 – PWA 4.0
+// Japan Countdown 2027 – PWA 6.0
 const PREFIX = 'japan-countdown-2027-pwa-';
-const CACHE = PREFIX + 'v4.0.0';
+const CACHE = PREFIX + 'v6.0.0';
 const root = new URL(self.registration.scope);
 const local = file => new URL(file, root).href;
 const offline = local('offline.html');
@@ -8,7 +8,8 @@ const assets = [
   offline,
   local('manifest.json'),
   local('icon-192.png'),
-  local('icon-512.png')
+  local('icon-512.png'),
+  local('travel-v6.js')
 ];
 
 self.addEventListener('install', event => {
@@ -40,7 +41,7 @@ self.addEventListener('fetch', event => {
     // Always use the current online application; no private data is cached.
     event.respondWith((async () => {
       try {
-        return await fetch(request);
+        return await fetch(request, {cache: 'no-store'});
       } catch {
         const cache = await caches.open(CACHE);
         return (await cache.match(offline)) ||

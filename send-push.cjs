@@ -28,8 +28,61 @@ function message(events,now=Date.now()){
   return JSON.stringify({title:process.env.TEST_PUSH==='true'?'TEST · Japan Countdown 2027':'🇯🇵 Japan Countdown 2027',body:body.join('\n')});
 }
 async function main(){
-  if(!VAPID_PUBLIC||!VAPID_PRIVATE||!PUSH_SENDER_TOKEN)throw Error('Manjkajo GitHub Secrets.');
-  webpush.setVapidDetails(SITE,VAPID_PUBLIC,VAPID_PRIVATE);
+  
+const checks = [
+  ["VAPID_PUBLIC", VAPID_PUBLIC, /^[A-Za-z0-9_-]{87}$/],
+  ["VAPID_PRIVATE", VAPID_PRIVATE, /^[A-Za-z0-9_-]{43}$/],
+  ["PUSH_SENDER_TOKEN", PUSH_SENDER_TOKEN, /^[0-9a-f]{64}$/]
+];
+
+let invalid = false;
+
+for (const [name, value, pattern] of checks) {
+  if (!value) {
+    console.error(name + ": MANJKA");
+    invalid = true;
+  } else if (!pattern.test(value)) {
+    console.error(name + ": NAPACNA OBLIKA");
+    invalid = true;
+  } else {
+    console.log(name + ": OK");
+  }
+}
+
+if (invalid) {
+  process.exitCode = 1;
+  return;
+}
+
+try {
+  const crypto = require("node:crypto");
+  const ecdh = crypto.createECDH("prime256v1");
+
+  ecdh.setPrivateKey(
+    Buffer.from(VAPID_PRIVATE, "base64url")
+  );
+
+  if (ecdh.getPublicKey().toString("base64url") !== VAPID_PUBLIC) {
+    console.error("VAPID kljuca se ne ujemata.");
+    process.exitCode = 1;
+    return;
+  }
+
+  webpush.setVapidDetails(
+    SITE,
+    VAPID_PUBLIC,
+    VAPID_PRIVATE
+  );
+
+  console.log("VAPID kljuca se ujemata.");
+  console.log("Povezovanje s Supabase...");
+
+} catch {
+  console.error("Napaka pri nastavitvi VAPID.");
+  process.exitCode = 1;
+  return;
+}
+
   const res=await fetch(SUPABASE_URL+'/rest/v1/rpc/japan_push_digest',{
     method:'POST',
     headers:{apikey:SUPABASE_PUBLIC_KEY,'Content-Type':'application/json'},

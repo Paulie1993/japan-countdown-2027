@@ -1,6 +1,6 @@
 // Japan Countdown 2027 – PWA 6.0
 const PREFIX = 'japan-countdown-2027-pwa-';
-const CACHE = PREFIX + 'v6.4.0';
+const CACHE = PREFIX + 'v7.0.0';
 const root = new URL(self.registration.scope);
 const local = file => new URL(file, root).href;
 const offline = local('offline.html');

@@ -6,14 +6,37 @@ const SUPABASE_PUBLIC_KEY='sb_publishable_1GnJHy9oFIKGN4Q0u-fA3Q_3GH4a-Nk';
 const SITE='https://paulie1993.github.io/japan-countdown-2027/';
 const {VAPID_PUBLIC,VAPID_PRIVATE,PUSH_SENDER_TOKEN}=process.env;
 
-function validEndpoint(endpoint){
-  try{
-    const u=new URL(endpoint);
-    return u.protocol==='https:'&&u.hostname==='fcm.googleapis.com'&&
-      !u.port&&!u.username&&!u.password&&!u.hash&&
-      (u.pathname.startsWith('/fcm/send/')||u.pathname.startsWith('/wp/'));
-  }catch{return false}
+function validEndpoint(endpoint) {
+  try {
+    const u = new URL(endpoint);
+
+    if (
+      u.protocol !== 'https:' ||
+      u.port ||
+      u.username ||
+      u.password ||
+      u.hash
+    ) {
+      return false;
+    }
+
+    const android =
+      u.hostname === 'fcm.googleapis.com' &&
+      (
+        u.pathname.startsWith('/fcm/send/') ||
+        u.pathname.startsWith('/wp/')
+      );
+
+    const apple =
+      u.hostname.endsWith('.push.apple.com');
+
+    return android || apple;
+
+  } catch {
+    return false;
+  }
 }
+  
 function message(events,now=Date.now()){
   const future=(Array.isArray(events)?events:[]).filter(e=>upcoming(e,now));
   const body=[];
